@@ -25,14 +25,13 @@ func (uc *CreateAnomaliaUseCase) Run(anomalia *entities.Anomalia) (*entities.Ano
 	}
 
 	// Si es una anomalía crítica o incidencia, alertar a supervisores
-	tipo := string(anomalia.TipoAnomalia)
-	if tipo == "REPORTE_FALLA_CRITICA" || tipo == "INCIDENCIA" {
+	if anomalia.TipoAnomalia == entities.TipoAnomaliaReporteFallaCritica || anomalia.TipoAnomalia == entities.TipoAnomaliaIncidencia {
 		creadoPor := 0
 		if anomalia.ConductorID != nil {
 			creadoPor = int(*anomalia.ConductorID)
 		}
 		alerta := &alertaDomain.AlertaUsuario{
-			Titulo:    "Alerta Operativa: " + tipo,
+			Titulo:    "Alerta Operativa: " + anomalia.TipoAnomalia.String(),
 			Mensaje:   anomalia.Descripcion,
 			UsuarioID: 1, // Administrador general
 			Leida:     false,
@@ -43,4 +42,4 @@ func (uc *CreateAnomaliaUseCase) Run(anomalia *entities.Anomalia) (*entities.Ano
 	}
 
 	return anomalia, nil
-}
+}
